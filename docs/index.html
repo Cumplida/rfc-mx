@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validador de RFC y CURP</title>
+<meta name="description" content="Valide RFC de persona física, moral y genéricos, y CURP, con su dígito verificador. Le dice por qué no es válido. Todo corre en su navegador: nada se envía.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fondo: #fbfbfa; --papel: #ffffff; --tinta: #1a1a19; --suave: #5f5e5a; --linea: #e4e3df;
+    --bien: #1d6b3a; --bien-fondo: #edf6f0; --mal: #a3261b; --mal-fondo: #fbefed; --aviso: #7a5a00;
+    --acento: #1f3a8a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #141413; --papel: #1c1c1b; --tinta: #ecebe7; --suave: #a3a29c; --linea: #2f2f2d;
+      --bien: #7fcf9b; --bien-fondo: #17271d; --mal: #f0938a; --mal-fondo: #2c1a18; --aviso: #e5c66a;
+      --acento: #9db4ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.55 Geist, system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 8px; }
+  .bajada { color: var(--suave); margin: 0 0 32px; }
+  label { display: block; font-weight: 500; margin-bottom: 8px; }
+  textarea { width: 100%; min-height: 140px; padding: 12px 14px; font: 15px/1.5 "Geist Mono", ui-monospace, monospace;
+    color: var(--tinta); background: var(--papel); border: 1px solid var(--linea); border-radius: 8px; resize: vertical; }
+  textarea:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
+  .ayuda { color: var(--suave); font-size: 14px; margin: 8px 0 24px; }
+  .ayuda button { font: inherit; color: var(--acento); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+  .resumen { font-size: 14px; color: var(--suave); margin: 0 0 12px; min-height: 1.5em; }
+  ul.resultados { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .r { background: var(--papel); border: 1px solid var(--linea); border-left-width: 4px; border-radius: 8px; padding: 12px 14px; }
+  .r.si { border-left-color: var(--bien); }
+  .r.no { border-left-color: var(--mal); }
+  .r .cab { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+  .r code { font: 500 15px "Geist Mono", ui-monospace, monospace; word-break: break-all; }
+  .etiqueta { font-size: 13px; font-weight: 500; padding: 1px 8px; border-radius: 99px; }
+  .si .etiqueta { color: var(--bien); background: var(--bien-fondo); }
+  .no .etiqueta { color: var(--mal); background: var(--mal-fondo); }
+  .tipo { font-size: 14px; color: var(--suave); }
+  .r p { margin: 6px 0 0; font-size: 14px; }
+  .r p.aviso { color: var(--aviso); }
+  section.que { margin-top: 48px; border-top: 1px solid var(--linea); padding-top: 24px; font-size: 15px; }
+  section.que h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
+  section.que ul { padding-left: 20px; margin: 8px 0 16px; }
+  footer { margin-top: 40px; font-size: 14px; color: var(--suave); }
+  footer a { color: var(--suave); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Validador de RFC y CURP</h1>
+  <p class="bajada">Pegue uno o varios RFC o CURP, uno por renglón (sirve una columna copiada de Excel). Le dice si la estructura, la fecha y el dígito verificador son correctos, y por qué no. Todo se revisa en su navegador: nada se envía a ningún servidor.</p>
+
+  <label for="entrada">RFC o CURP</label>
+  <textarea id="entrada" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="XAXX010101000&#10;ZZZ991231AB3"></textarea>
+  <p class="ayuda">Ejemplos: <button type="button" data-ej="XAXX010101000&#10;XEXX010101000&#10;ZZZ991231AB2">genéricos y uno válido</button> · <button type="button" data-ej="ZZZ991231AB3&#10;ZZZZ010229AB1&#10;ZZZ99123AB2&#10;ZAZZ800101HNEZZZ02">con errores</button></p>
+
+  <p class="resumen" id="resumen" aria-live="polite"></p>
+  <ul class="resultados" id="resultados"></ul>
+
+  <section class="que">
+    <h2>Qué se revisa</h2>
+    <ul>
+      <li><strong>RFC:</strong> 12 caracteres (persona moral) o 13 (persona física); letras iniciales, fecha AAMMDD que exista, homoclave y dígito verificador con el algoritmo de módulo 11. Los genéricos XAXX010101000 y XEXX010101000 se aceptan tal cual (el primero no cumple el algoritmo).</li>
+      <li><strong>CURP:</strong> 18 caracteres; vocal, fecha, sexo, clave de entidad, consonantes internas y dígito verificador (módulo 10).</li>
+    </ul>
+    <h2>Qué no se revisa</h2>
+    <p>Que el RFC exista o esté activo en el SAT, que corresponda a ese nombre, o que esté en las listas del artículo 69-B. Para eso está la consulta oficial del SAT.</p>
+  </section>
+
+  <footer>
+    Código abierto (MIT): <a href="https://github.com/Cumplida/rfc-mx">github.com/Cumplida/rfc-mx</a> · también como paquete para JavaScript y Python.<br>
+    Hecho por <a href="https://cumplida.com">Cumplida</a>, software para despachos contables.
+  </footer>
+</main>
+<script type="module">
+  import { validarLista } from './lib/rfc-mx.js';
+  const entrada = document.getElementById('entrada');
+  const lista = document.getElementById('resultados');
+  const resumen = document.getElementById('resumen');
+  const nombres = { fisica: 'Persona física', moral: 'Persona moral', generico_nacional: 'Genérico nacional', generico_extranjero: 'Genérico extranjero' };
+
+  function el(etiqueta, clase, texto) {
+    const n = document.createElement(etiqueta);
+    if (clase) n.className = clase;
+    if (texto !== undefined) n.textContent = texto;
+    return n;
+  }
+
+  function pintar() {
+    const rs = validarLista(entrada.value);
+    lista.replaceChildren();
+    if (rs.length === 0) { resumen.textContent = ''; return; }
+    const buenos = rs.filter((r) => r.valido).length;
+    resumen.textContent = `${rs.length} revisado${rs.length === 1 ? '' : 's'}: ${buenos} válido${buenos === 1 ? '' : 's'}, ${rs.length - buenos} no válido${rs.length - buenos === 1 ? '' : 's'}.`;
+    for (const r of rs.slice(0, 500)) {
+      const li = el('li', 'r ' + (r.valido ? 'si' : 'no'));
+      const cab = el('div', 'cab');
+      cab.append(el('code', '', (r.clase === 'rfc' ? r.rfc : r.curp) || '(vacío)'));
+      cab.append(el('span', 'etiqueta', r.valido ? 'Válido' : 'No válido'));
+      let tipo = r.clase === 'curp' ? 'CURP' : 'RFC' + (r.tipo ? ' · ' + nombres[r.tipo] : '');
+      if (r.clase === 'curp' && r.fechaDeNacimiento) tipo += ` · nacimiento ${r.fechaDeNacimiento}` + (r.entidad ? ` · ${r.entidad}` : '');
+      cab.append(el('span', 'tipo', tipo));
+      li.append(cab);
+      for (const e of r.errores) li.append(el('p', '', e.mensaje));
+      for (const a of r.advertencias) li.append(el('p', 'aviso', a));
+      lista.append(li);
+    }
+  }
+  entrada.addEventListener('input', pintar);
+  document.querySelectorAll('[data-ej]').forEach((b) => b.addEventListener('click', () => {
+    entrada.value = b.dataset.ej; pintar(); entrada.focus();
+  }));
+</script>
+</body>
+</html>
