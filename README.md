@@ -19,7 +19,7 @@ r.valido;               // false
 r.errores[0].mensaje;   // «El dígito verificador no coincide: con los primeros 11 caracteres debería ser «2» y dice «3». …»
 ```
 
-Python (3.9 o posterior; sólo la biblioteca estándar):
+Python (3.10 o posterior; sólo la biblioteca estándar):
 
 ```python
 from rfc_mx import validar_rfc, validar_curp

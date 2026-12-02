@@ -1,7 +1,7 @@
 # rfc-mx
 
 Valida RFC (persona física, moral y los genéricos `XAXX010101000` y `XEXX010101000`) y CURP de México, con su dígito
-verificador, y explica en español por qué no son válidos. Sólo la biblioteca estándar; Python 3.9 o posterior.
+verificador, y explica en español por qué no son válidos. Sólo la biblioteca estándar; Python 3.10 o posterior.
 
 ```python
 from rfc_mx import validar_rfc, validar_curp, validar_lista

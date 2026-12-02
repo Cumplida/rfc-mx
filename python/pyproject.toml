@@ -7,7 +7,7 @@ name = "rfc-mx"
 version = "0.1.0"
 description = "Valida RFC (persona física, moral y genéricos) y CURP de México, con dígito verificador, y explica en español por qué no son válidos. Sin dependencias."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Cumplida", email = "hola@cumplida.com" }]
 keywords = ["rfc", "curp", "sat", "mexico", "cfdi", "validacion", "fiscal"]
