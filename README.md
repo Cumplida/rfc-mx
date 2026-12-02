@@ -1,25 +1,57 @@
-# rfc-mx
+<!-- cumplida:cabecera -->
+<p align="center">
+  <a href="https://cumplida.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/marca/logo-oscuro.svg">
+      <img src=".github/marca/logo-claro.svg" alt="Cumplida" width="176">
+    </picture>
+  </a>
+</p>
+
+<h1 align="center">rfc-mx</h1>
+
+<p align="center">Valida RFC y CURP con su dígito verificador y explica por qué no son válidos. JavaScript, Python y línea de comandos.</p>
+
+<p align="center">
+  <a href="https://github.com/Cumplida/rfc-mx/actions/workflows/ci.yml"><img alt="Pruebas" src="https://img.shields.io/github/actions/workflow/status/Cumplida/rfc-mx/ci.yml?branch=main&label=pruebas&style=flat-square&labelColor=67645c&color=1a2b4a"></a>
+  <a href="https://github.com/Cumplida/rfc-mx/blob/main/LICENSE"><img alt="Licencia" src="https://img.shields.io/badge/licencia-MIT-1a2b4a?style=flat-square&labelColor=67645c"></a>
+  <a href="https://github.com/Cumplida/rfc-mx/blob/main/CHANGELOG.md"><img alt="Versión" src="https://img.shields.io/github/package-json/v/Cumplida/rfc-mx?filename=js%2Fpackage.json&label=versi%C3%B3n&style=flat-square&labelColor=67645c&color=1a2b4a"></a>
+</p>
+
+<p align="center">
+  <a href="https://cumplida.github.io/rfc-mx/">Demostración en línea</a> ·
+  <a href="#fundamento-legal">Fundamento legal</a> ·
+  <a href="#cómo-citar">Cómo citar</a>
+</p>
+<!-- /cumplida:cabecera -->
+
+## Para qué sirve y para quién
 
 Valida RFC (persona física, persona moral y los genéricos `XAXX010101000` y `XEXX010101000`) y CURP de México, con su
 dígito verificador, y dice **por qué** no son válidos, en español. Para el contador que revisa una lista de RFC de
 clientes antes de timbrar, y para quien programa un sistema que los captura.
 
-**Demostración en línea, sin instalar nada:** [cumplida.github.io/rfc-mx](https://cumplida.github.io/rfc-mx/) — pegue
-una columna de Excel y vea cuáles fallan y por qué. Todo corre en su navegador; nada se envía.
-
-## Uso
-
-JavaScript (Node 18 o posterior, o el navegador; sin dependencias):
+## Uso en cinco líneas
 
 ```js
 import { validarRfc } from 'rfc-mx';
-
 const r = validarRfc('ZZZ991231AB3');
 r.valido;               // false
 r.errores[0].mensaje;   // «El dígito verificador no coincide: con los primeros 11 caracteres debería ser «2» y dice «3». …»
 ```
 
-Python (3.10 o posterior; sólo la biblioteca estándar):
+### Instalación
+
+Los paquetes todavía no se publican en npm ni en PyPI. Mientras tanto se instalan desde este repositorio:
+
+```sh
+git clone https://github.com/Cumplida/rfc-mx.git && npm install ./rfc-mx/js       # JavaScript (Node 18 o posterior)
+pip install "git+https://github.com/Cumplida/rfc-mx.git#subdirectory=python"       # Python (3.10 o posterior)
+```
+
+JavaScript corre en Node 18 o posterior y en el navegador, sin dependencias. Python usa sólo la biblioteca estándar.
+
+### Python
 
 ```python
 from rfc_mx import validar_rfc, validar_curp
@@ -28,7 +60,9 @@ validar_rfc("XAXX010101000")["tipo"]            # 'generico_nacional'
 validar_curp("ZAZZ800101HNEZZZ01")["fecha_de_nacimiento"]  # '1980-01-01'
 ```
 
-Línea de comandos (las dos versiones aceptan lo mismo):
+### Línea de comandos
+
+Las dos versiones aceptan lo mismo:
 
 ```sh
 npx rfc-mx validar XAXX010101000 ZZZ991231AB3
@@ -37,6 +71,11 @@ python -m rfc_mx validar --archivo clientes.txt --json
 ```
 
 Sale con código 0 si todos son válidos y 1 si alguno no lo es, para usarlo en un proceso automático.
+
+## Demostración en línea
+
+[cumplida.github.io/rfc-mx](https://cumplida.github.io/rfc-mx/): pegue una columna de Excel y vea cuáles fallan y por
+qué, sin instalar nada. Todo corre en su navegador; nada se envía.
 
 ## Qué revisa
 
@@ -76,7 +115,9 @@ La suma es 1,912. El residuo de dividirla entre 11 es 9, y 11 − 9 = **2**: és
 El genérico `XAXX010101000` **no** cumple este cálculo (le tocaría un 4). Un validador que sólo aplica el algoritmo lo
 rechaza por error; esta biblioteca lo acepta como lo que es, una clave que fija la regla.
 
-## Fundamento
+## Fundamento legal
+
+Vigente al 1 de diciembre de 2026, fecha en que se leyeron los textos.
 
 - **RFC genéricos:** regla 2.7.1.23 de la Resolución Miscelánea Fiscal para 2026 (DOF del 28 de diciembre de 2025):
   sin RFC del receptor se consigna `XAXX010101000`, y en operaciones con residentes en el extranjero no inscritos,
@@ -89,7 +130,7 @@ rechaza por error; esta biblioteca lo acepta como lo que es, una clave que fija 
 - **CURP:** estructura del Instructivo Normativo para la Asignación de la Clave Única de Registro de Población
   (Secretaría de Gobernación, RENAPO) y su dígito verificador de módulo 10.
 
-## Límites (qué no hace)
+## Límites
 
 - **No consulta al SAT.** Un RFC puede estar bien formado y no existir, estar cancelado o no corresponder a ese nombre.
   Para eso está la validación oficial del SAT (y su servicio de validación de RFC para facturar).
@@ -114,22 +155,35 @@ cd python && python -m unittest discover -s tests   # pruebas de Python
 python3 herramientas/sincronizar.py   # copia la biblioteca a docs/lib y la licencia a cada paquete
 ```
 
-Las dos versiones corren la misma batería, [`casos.json`](casos.json). Detalles en [`CONTRIBUTING.md`](CONTRIBUTING.md).
-Licencia [MIT](LICENSE).
+Las dos versiones corren la misma batería, [`casos.json`](casos.json). Cómo contribuir:
+[`CONTRIBUTING.md`](CONTRIBUTING.md). Soporte: [`SUPPORT.md`](SUPPORT.md). Seguridad: [`SECURITY.md`](SECURITY.md).
 
----
-
-**Hecho por [Cumplida](https://cumplida.com).** Cumplida es software de auditoría y cumplimiento fiscal para despachos
-contables de México: con la e.firma de cada cliente descarga del SAT sus CFDI y declaraciones y los concilia todos los
-días para decirle al despacho qué falta, qué no cuadra y qué riesgo tiene.
-
----
-
-### English summary
+## English summary
 
 `rfc-mx` validates Mexican taxpayer IDs (RFC, for individuals, companies and the two generic SAT codes) and CURP
 (population registry key), including their check digits, and explains in plain Spanish why a value is invalid. Zero
-dependencies; ships as an npm package (ESM + TypeScript types), a Python package (standard library only), a command-line
-tool and a static in-browser demo at [cumplida.github.io/rfc-mx](https://cumplida.github.io/rfc-mx/). It checks structure
-only; it does not query SAT to confirm that an RFC exists or is active. MIT licensed. Made by
-[Cumplida](https://cumplida.com).
+dependencies; an npm package (ESM + TypeScript types), a Python package (standard library only), a command-line tool
+and a static in-browser demo at [cumplida.github.io/rfc-mx](https://cumplida.github.io/rfc-mx/). The packages are not
+yet on npm or PyPI; install them from this repository. It checks structure only; it does not query SAT to confirm that
+an RFC exists or is active. MIT licensed. Made by [Cumplida](https://cumplida.com).
+
+<!-- cumplida:pie -->
+---
+
+## Sobre Cumplida
+
+Cumplida es software de auditoría y cumplimiento fiscal para despachos contables de México. Con la e.firma de cada cliente descarga del SAT sus CFDI y declaraciones y los concilia todos los días para decirle al despacho qué falta, qué no cuadra y qué riesgo tiene.
+
+[cumplida.com](https://cumplida.com) · [Biblioteca fiscal](https://cumplida.com/biblioteca) · [Calculadoras y consultas fiscales](https://cumplida.com/herramientas) · [Todas las herramientas abiertas](https://github.com/Cumplida) · [hola@cumplida.com](mailto:hola@cumplida.com)
+
+### Otras herramientas abiertas de Cumplida
+
+| Repositorio | Qué hace | Para quién |
+| --- | --- | --- |
+| [biblioteca-fiscal-mcp](https://github.com/Cumplida/biblioteca-fiscal-mcp) | Ley fiscal y jurisprudencia de México por MCP, vigentes a una fecha y listas para citar. Sin cuenta, sólo lectura. | Asistentes de inteligencia artificial |
+| [dias-habiles-fiscales](https://github.com/Cumplida/dias-habiles-fiscales) | Cuenta plazos fiscales en días hábiles conforme al artículo 12 del CFF, con los días inhábiles del SAT. JavaScript y Python. | Contadores y fiscalistas · Quienes programan |
+| [recargos-y-actualizacion](https://github.com/Cumplida/recargos-y-actualizacion) | Calcula la actualización y los recargos de una contribución (CFF 17-A y 21) con el INPC y las tasas oficiales. JavaScript y Python. | Contadores y fiscalistas · Quienes programan |
+| [datos-fiscales-mx](https://github.com/Cumplida/datos-fiscales-mx) | Datos fiscales de fuente oficial en JSON y CSV: Plan Maestro 2026, INPC, tasas de recargos y tarifa del RESICO. | Contadores y fiscalistas · Quienes programan |
+
+<sub>© 2026 Cumplida · Zapopan, Jalisco, México · Licencia de este repositorio: [MIT](LICENSE) · No constituye asesoría fiscal ni legal.</sub>
+<!-- /cumplida:pie -->

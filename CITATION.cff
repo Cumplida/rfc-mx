@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Si usa este software, por favor cítelo así."
+message: "Si usa este repositorio, cítelo como se indica aquí. Autor: Cumplida."
 title: "rfc-mx: validación de RFC y CURP de México"
 abstract: "Valida RFC (persona física, moral y genéricos) y CURP de México con su dígito verificador y explica por qué no son válidos."
 type: software
@@ -7,6 +7,9 @@ authors:
   - name: "Cumplida"
     website: "https://cumplida.com"
     email: "hola@cumplida.com"
+    city: "Zapopan"
+    region: "Jalisco"
+    country: "MX"
 version: "0.1.0"
 date-released: "2026-12-01"
 license: MIT
